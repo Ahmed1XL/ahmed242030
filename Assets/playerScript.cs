@@ -16,16 +16,23 @@ public class playerScript : MonoBehaviour
     public LayerMask whatIsGround;
     private bool grounded;
 
+    private Animator anime;
+
 
     // Start is called before the first frame update
     void Start()
     {
-
+        anime = GetComponent<Animator>();
     }
 
     // Update is called once per frame
     void Update()
     {
+
+        if (Input.GetKey(KeyCode.Space) && grounded)
+        {
+            jump();
+        }
 
         if (Input.GetKey(KeyCode.J) == true)
         {
@@ -35,7 +42,8 @@ public class playerScript : MonoBehaviour
                 mySprite.flipX = false;
             }
         }
-        else if (Input.GetKey(KeyCode.L))
+
+        if (Input.GetKey(KeyCode.L))
         {
             myRigidBody.velocity = Vector2.left * moveSpeed;
             if (mySprite != null)
@@ -43,14 +51,19 @@ public class playerScript : MonoBehaviour
                 mySprite.flipX = true;
             }
         }
-        else if (Input.GetKey(KeyCode.Space)&& grounded)
-        {
-            myRigidBody.velocity = new Vector2(myRigidBody.velocity.x, jumpHeight);
-        }
+        anime.SetFloat("Speed", Mathf.Abs(myRigidBody.velocity.x));
+        anime.SetFloat("Height", myRigidBody.velocity.y);
+        anime.SetBool("Grounded", grounded);
     }
 
     void FixedUpdate()
     {
         grounded = Physics2D.OverlapCircle(groundCheck.position, circleRadius, whatIsGround);
+    }
+
+    void jump()
+    {
+        myRigidBody.velocity = new Vector2(myRigidBody.velocity.x, jumpHeight);
+
     }
 }
